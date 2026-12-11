@@ -16,7 +16,7 @@ jobs:
       matrix:
         include:
           - siec: castorama
-            listy: "https://www.castorama.pl/plytki-i-podlogi/plytki-podlogowe/plytki-ceramiczne/gres.cat https://www.castorama.pl/plytki-i-podlogi/plytki-scienne/glazura.cat https://www.castorama.pl/plytki-i-podlogi/plytki-scienne/dekory-i-mozaiki.cat"
+            listy: "https://www.castorama.pl/plytki-i-podlogi/plytki-podlogowe/plytki-ceramiczne/gres.cat?sort=product.best_seller https://www.castorama.pl/plytki-i-podlogi/plytki-scienne/glazura.cat?sort=product.best_seller https://www.castorama.pl/plytki-i-podlogi/plytki-scienne/dekory-i-mozaiki.cat?sort=product.best_seller"
           - siec: obi
             listy: "https://www.obi.pl/search/glazura/ https://www.obi.pl/search/gres/ https://www.obi.pl/search/p%C5%82ytki/"
           - siec: leroy
