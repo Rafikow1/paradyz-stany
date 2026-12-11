@@ -5,15 +5,28 @@ from utils.common import UrlCache, load_config, setup_logging
 async def main(key, url):
     cfg = load_config(); setup_logging()
     async with SCRAPERS[key](cfg["general"], cfg["markets"][key], UrlCache()) as s:
-        reqs = []
-        s.page.on("request", lambda r: reqs.append(r.url) if "sort" in r.url.lower() else None)
         await s.goto(url); await asyncio.sleep(5)
-        opts = await s.page.eval_on_selector_all("select option", "els => els.map(e => [e.closest('select')?.name||e.closest('select')?.id, e.value, e.innerText.trim()])")
-        print("SELECT:", opts[:40])
-        links = await s.page.eval_on_selector_all("a[href*='sort'],a[href*='order'],[data-sort],button", "els => els.map(e => [(e.innerText||'').trim().slice(0,40), e.getAttribute('href')||e.getAttribute('data-sort')||'']).filter(x => /sort|popular|polec|bestsell|najcz|ocen|cen/i.test(x.join(' ')))")
-        print("LINKI:", links[:40])
         html = await s.page.content()
-        print("W HTML:", sorted(set(re.findall(r'[?&"\']((?:sort|sortBy|order|orderBy)[=:"\' ]+[\w\-.:%"]{1,40})', html)))[:40])
-        print("ZAPYTANIA:", reqs[:10])
+        for m in list(re.finditer(r'sort', html, re.I))[:12]:
+            print("HTML:", re.sub(r"\s+", " ", html[max(0, m.start()-150): m.end()+200]))
+        txt = re.sub(r"\s+", " ", await s.page.locator("body").inner_text())
+        for m in list(re.finditer(r"Sortuj", txt))[:3]:
+            print("TEKST:", txt[m.start(): m.end()+250])
+        if key == "castorama":
+            await s.page.select_option("select[name=sorting]", "product.best_seller")
+            await asyncio.sleep(5); print("URL PO WYBORZE:", s.page.url)
+        else:
+            try:
+                el = s.page.get_by_text(re.compile("Sortuj")).first
+                await el.click(); await asyncio.sleep(2)
+                txt2 = re.sub(r"\s+", " ", await s.page.locator("body").inner_text())
+                for m in list(re.finditer(r"Sortuj", txt2))[:3]:
+                    print("PO KLIKNIĘCIU:", txt2[m.start(): m.end()+300])
+                for opt in ["Najpopularniejsze", "Bestseller", "Popularno", "Najczęściej"]:
+                    loc = s.page.get_by_text(re.compile(opt, re.I)).first
+                    if await loc.count():
+                        await loc.click(); await asyncio.sleep(5); print("URL PO", opt, ":", s.page.url); break
+            except Exception as e:
+                print("BŁĄD KLIK", e)
 
 asyncio.run(main(sys.argv[1], sys.argv[2]))
