@@ -101,6 +101,13 @@ async def crawl(key, lists, out):
             await s.goto(lst)
             items, total = await read_page(s)
             print(f"\n{lst}: na stronie {len(items)}, sieć podaje łącznie {total}")
+            if not items:
+                t = await s.page.title()
+                hrefs = await s.page.eval_on_selector_all("a[href]", "els => els.map(e => e.href)")
+                body = (await s.page.locator("body").inner_text())[:300].replace("\n", " ")
+                print(f"   PUSTO: adres {s.page.url} | tytuł {t} | linków {len(hrefs)} | z /p/: {sum('/p/' in h for h in hrefs)}")
+                print("   przykłady:", [h for h in hrefs if 'obi.pl' in h][:15])
+                print("   tekst:", body)
             pos = 0
             for it in items:
                 pos += 1
@@ -124,6 +131,8 @@ async def crawl(key, lists, out):
                 else:
                     empty = 0
             print(f"   zebrano z listy: stron {page}, produktów razem {len(found)}")
+    if not found:
+        raise SystemExit(f"{key}: nic nie zebrano – nie nadpisuję poprzedniej bazy")
     json.dump(list(found.values()), open(out, "w"), ensure_ascii=False)
     brands = {}
     for v in found.values():
