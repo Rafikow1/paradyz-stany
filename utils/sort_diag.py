@@ -1,32 +1,24 @@
-import asyncio, re, sys
+import asyncio, re, sys, json
 from scrapers import SCRAPERS
 from utils.common import UrlCache, load_config, setup_logging
+from utils.katalog import read_page
 
-async def main(key, url):
+async def main(key, url, *cands):
     cfg = load_config(); setup_logging()
     async with SCRAPERS[key](cfg["general"], cfg["markets"][key], UrlCache()) as s:
-        await s.goto(url); await asyncio.sleep(5)
-        html = await s.page.content()
-        for m in list(re.finditer(r'sort', html, re.I))[:12]:
-            print("HTML:", re.sub(r"\s+", " ", html[max(0, m.start()-150): m.end()+200]))
-        txt = re.sub(r"\s+", " ", await s.page.locator("body").inner_text())
-        for m in list(re.finditer(r"Sortuj", txt))[:3]:
-            print("TEKST:", txt[m.start(): m.end()+250])
+        await s.goto(url); items, _ = await read_page(s)
+        base = [i["id"] for i in items[:8]]
+        print("DOMYŚLNIE:", [i["n"][:40] for i in items[:5]])
         if key == "castorama":
-            await s.page.select_option("select[name=sorting]", "product.best_seller")
-            await asyncio.sleep(5); print("URL PO WYBORZE:", s.page.url)
-        else:
             try:
-                el = s.page.get_by_text(re.compile("Sortuj")).first
-                await el.click(); await asyncio.sleep(2)
-                txt2 = re.sub(r"\s+", " ", await s.page.locator("body").inner_text())
-                for m in list(re.finditer(r"Sortuj", txt2))[:3]:
-                    print("PO KLIKNIĘCIU:", txt2[m.start(): m.end()+300])
-                for opt in ["Najpopularniejsze", "Bestseller", "Popularno", "Najczęściej"]:
-                    loc = s.page.get_by_text(re.compile(opt, re.I)).first
-                    if await loc.count():
-                        await loc.click(); await asyncio.sleep(5); print("URL PO", opt, ":", s.page.url); break
+                await s.page.select_option("select[name=sorting]", "product.best_seller", timeout=10000)
+                await asyncio.sleep(6); print("URL PO WYBORZE:", s.page.url)
             except Exception as e:
-                print("BŁĄD KLIK", e)
+                print("select błąd", e)
+        for c in cands:
+            u = url + ("&" if "?" in url else "?") + c
+            await s.goto(u); await asyncio.sleep(2); it, _ = await read_page(s)
+            ids = [i["id"] for i in it[:8]]
+            print("TEST", c, "-> inna kolejność" if ids != base else "-> bez zmian", [i["n"][:40] for i in it[:3]])
 
-asyncio.run(main(sys.argv[1], sys.argv[2]))
+asyncio.run(main(*sys.argv[1:]))
