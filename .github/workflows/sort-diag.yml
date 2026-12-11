@@ -1,0 +1,25 @@
+name: Sortowanie rozpoznanie
+on:
+  workflow_dispatch:
+jobs:
+  diag:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - siec: leroy
+            url: "https://www.leroymerlin.pl/produkty/wykonczenie-wnetrz/plytki-scienne-i-podlogowe/plytki-podlogowe/gres/"
+          - siec: castorama
+            url: "https://www.castorama.pl/plytki-i-podlogi/plytki-scienne/glazura.cat"
+          - siec: obi
+            url: "https://www.obi.pl/search/glazura/"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt && python -m playwright install --with-deps chromium
+      - run: mkdir -p data && xvfb-run -a python -m utils.sort_diag ${{ matrix.siec }} "${{ matrix.url }}"
