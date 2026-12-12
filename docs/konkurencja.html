@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Konkurencja – stany</title>
+<style>
+:root{
+  --bg:#f6f5f2; --card:#fff; --ink:#1d2329; --muted:#6b7280; --line:#e4e2dc;
+  --accent:#1f3a5f; --accent-ink:#fff; --red:#b42318; --red-bg:#fdecea; --amber:#8a5a00; --amber-bg:#fff4d6;
+  --green:#1e6b3a; --green-bg:#e6f4ea;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#121417; --card:#1b1f24; --ink:#e7e9ec; --muted:#9aa3ad; --line:#2c3238;
+    --accent:#8fb4e3; --accent-ink:#0f1720; --red:#ff8a80; --red-bg:#3a1d1b; --amber:#ffd27a; --amber-bg:#3a2f14;
+    --green:#8fd7a5; --green-bg:#16301f; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 16px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+#login{max-width:380px;margin:12vh auto 0}
+#login h1{margin-bottom:6px}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 4px}
+input,select,button{font:inherit;color:inherit}
+input[type=password],input[type=search],select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+button{padding:10px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;font-weight:600}
+button.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+.err{color:var(--red);font-size:13px;min-height:1.2em;margin-top:8px}
+.filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:end}
+.admin{margin:28px 0 8px;font-size:13px;color:var(--muted)}
+.admin summary{cursor:pointer}
+.admin .card{margin-top:10px}
+input[type=number]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+ol{padding-left:20px} ol li{margin:4px 0}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;padding:10px 0}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--bg);position:sticky;top:0}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.idx{display:block;color:var(--muted);font-size:12px}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.p-red{background:var(--red-bg);color:var(--red)} .p-amb{background:var(--amber-bg);color:var(--amber)} .p-grn{background:var(--green-bg);color:var(--green)}
+a{color:var(--accent)}
+.more{text-align:center;margin:14px 0}
+.hidden{display:none}
+.tabs{display:flex;gap:6px;margin:0 0 12px}
+.tabs button{background:transparent;color:var(--accent);border-color:var(--line)}
+.tabs button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+body.sales .only-stock{display:none} body:not(.sales) .only-sales{display:none}
+@media (max-width:1000px){ .filters{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:820px){
+  .filters{grid-template-columns:1fr 1fr}
+  thead{display:none} table,tbody,tr,td{display:block;width:100%}
+  tr{border-bottom:1px solid var(--line);padding:8px 4px}
+  td{border:0;padding:3px 8px} td.num{text-align:left}
+  td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-size:12px}
+}
+@media (max-width:480px){ .filters{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="login" class="card">
+    <h1>Konkurencja – stany w marketach</h1>
+    <p class="sub" id="lastUpdate">Ceramika Paradyż · Leroy Merlin, Castorama, OBI</p>
+    <form id="loginForm">
+      <label for="pw">Hasło</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <div class="err" id="loginErr"></div>
+      <button type="submit" id="loginBtn" style="width:100%;margin-top:6px">Otwórz</button>
+    </form>
+  </section>
+
+  <section id="app" class="hidden">
+    <header>
+      <div>
+        <h1>Konkurencja – stany w marketach</h1>
+        <div class="sub" id="genInfo"></div>
+      </div>
+      <div class="actions">
+        <button class="ghost" id="csvBtn">Pobierz widok (CSV)</button>
+        <button id="xlsBtn">Pobierz pełny raport (Excel)</button>
+      </div>
+    </header>
+
+    <div class="tabs"><button id="tabStock" class="on">Stany</button><button id="tabSales">Sprzedaż i dostawy</button></div>
+
+    <div class="card filters">
+      <div><label for="fRegion">Region</label>
+        <select id="fRegion"><option value="">Wszystkie regiony</option></select></div>
+      <div><label for="fMarket">Sieć</label>
+        <select id="fMarket"><option value="">Wszystkie</option></select></div>
+      <div><label for="fStore">Sklep</label>
+        <select id="fStore"><option value="">Wszystkie sklepy</option></select></div>
+      <div><label for="fText">Produkt / EAN / indeks / miasto</label>
+        <input id="fText" type="search" placeholder="np. Arctic, Gdańsk"></div>
+      <div class="only-stock"><label for="fLevel">Stan w sklepie</label>
+        <select id="fLevel">
+          <option value="">Wszystkie</option>
+          <option value="lowzero">Brak lub niski</option>
+          <option value="zero">Tylko brak (0)</option>
+          <option value="low">Tylko niski (poniżej progu)</option>
+          <option value="ok">Dostępny (od progu)</option>
+        </select></div>
+      <div class="only-stock"><label for="fThr">Próg niskiego stanu (m²)</label>
+        <input id="fThr" type="number" min="0" step="1" value="15"></div>
+      <div class="only-stock"><label for="fSort">Sortuj</label>
+        <select id="fSort">
+          <option value="prio">Najpierw braki i niskie</option>
+          <option value="m2asc">Najmniej m² w sklepie</option>
+          <option value="parDesc">Najwięcej u Paradyża</option>
+          <option value="name">Nazwa produktu</option>
+          <option value="store">Sklep</option>
+        </select></div>
+      <div class="only-sales"><label for="fPeriod">Okres</label>
+        <select id="fPeriod"></select></div>
+      <div class="only-sales"><label for="fGroup">Pokaż</label>
+        <select id="fGroup">
+          <option value="prod">Produkty (suma wybranych sklepów)</option>
+          <option value="store">Sklepy (suma produktów)</option>
+          <option value="both">Produkt w każdym sklepie</option>
+        </select></div>
+      <div class="only-stock" style="grid-column:span 2">
+        <label class="check"><input type="checkbox" id="fPar"> Tylko gdy Paradyż ma towar (min. <input id="fParMin" type="number" min="0" step="10" value="100" style="width:80px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg)"> m²/szt.)</label>
+        <label class="check" style="padding-top:0"><input type="checkbox" id="fOnline"> Pokaż sklep internetowy</label>
+        <label class="check" style="padding-top:0"><input type="checkbox" id="fNob"> Pokaż wyższe gamy i magazyn centralny LM także przy stanie 0</label>
+      </div>
+    </div>
+    <p class="sub only-sales" style="margin:8px 2px 0" id="salesInfo"></p>
+    <div class="only-sales">
+      <div class="stats">
+        <div class="stat"><b id="xSold">0</b><span>sprzedaż (opak.)</span></div>
+        <div class="stat"><b id="xSoldM2">0</b><span>sprzedaż m²</span></div>
+        <div class="stat"><b id="xDel">0</b><span>dostawy (opak.)</span></div>
+        <div class="stat"><b id="xDelM2">0</b><span>dostawy m²</span></div>
+      </div>
+      <table>
+        <thead><tr><th>Produkt / sklep</th><th>Sprzedaż (opak.)</th><th>Sprzedaż m²</th><th>Dostawy (opak.)</th><th>Dostawy m²</th><th id="xCntHead">Sklepów</th></tr></thead>
+        <tbody id="xRows"></tbody>
+      </table>
+      <div class="more"><button class="ghost hidden" id="xMore">Pokaż więcej</button></div>
+    </div>
+    <div class="only-stock">
+    <p class="sub" style="margin:8px 2px 0">Niski stan liczony w m². Dla produktów bez przelicznika m² (np. inserta w szt.) – mniej niż 5 opakowań.<br>
+      Pozycje nieobowiązkowe (Castorama: gamy powyżej A / A-, Leroy Merlin: towar z magazynu centralnego) widać tylko w sklepach, które je mają na stanie (np. huby) – chyba że zaznaczysz opcję powyżej.</p>
+
+    <div class="stats">
+      <div class="stat"><b id="sRows">0</b><span>pozycji</span></div>
+      <div class="stat"><b id="sProd">0</b><span>produktów</span></div>
+      <div class="stat"><b id="sStores">0</b><span>sklepów</span></div>
+      <div class="stat"><b id="sZero" style="color:var(--red)">0</b><span>braków (0)</span></div>
+      <div class="stat"><b id="sLow" style="color:var(--amber)">0</b><span>niskich stanów</span></div>
+    </div>
+
+    <table>
+      <thead><tr><th>Produkt</th><th>Sieć / sklep</th><th>Stan (opak.)</th><th>Stan m²</th>
+        <th>Stan</th><th>Stan Paradyż</th><th>Cena/m²</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="more"><button class="ghost hidden" id="moreBtn">Pokaż więcej</button></div>
+    </div>
+
+    <details class="admin">
+      <summary>Dla administratora: wgraj nową listę stanów Paradyża</summary>
+      <div class="card">
+        <ol>
+          <li>Wybierz plik Excel ze „Zbiorczą listą” (kolumny: EAN, Indeks, Nazwa, Market, Stan Magazynowy…).</li>
+          <li>Kliknij <b>Zaszyfruj</b> – pobierze się plik <code>input.xlsx.enc</code> (szyfrowany tym samym hasłem co strona).</li>
+          <li>Otwórz <a href="https://github.com/Rafikow1/paradyz-stany/upload/main/dane" target="_blank" rel="noopener">wgrywanie w GitHub</a>, przeciągnij ten plik i kliknij <b>Commit changes</b>.</li>
+          <li>Nowa lista zostanie użyta przy najbliższym nocnym odczycie.</li>
+        </ol>
+        <input type="file" id="upFile" accept=".xlsx">
+        <button id="upBtn" style="margin-left:8px">Zaszyfruj</button>
+        <div class="sub" id="upMsg" style="margin-top:8px"></div>
+      </div>
+    </details>
+  </section>
+</div>
+
+<script>
+const PAGE = 300;
+let DATA = null, PW = null, view = [], shown = 0;
+const $ = id => document.getElementById(id);
+const store = { get(k){ try{return sessionStorage.getItem(k)}catch(e){return null} },
+                set(k,v){ try{sessionStorage.setItem(k,v)}catch(e){} } };
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+const DATA_BASE = "https://raw.githubusercontent.com/Rafikow1/paradyz-stany/dane-konkurencji/";
+async function getData(name){   // najnowsze dane z gałęzi dane-strony; zapasowo – kopia obok strony
+  try { const r = await fetch(DATA_BASE + name + "?t=" + Date.now(), {cache:"no-store"}); if(r.ok) return r; } catch(e){}
+  return fetch("brak-" + name);
+}
+async function decrypt(url, pw){
+  const r = await getData(url);
+  if(!r.ok) throw new Error("Brak danych na serwerze (" + r.status + ")");
+  const d = await r.json();
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(d.salt), iterations:d.iter, hash:"SHA-256"},
+                                            base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  try { return await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(d.iv)}, key, b64(d.ct)); }
+  catch(e){ throw new Error("Nieprawidłowe hasło"); }
+}
+async function gunzipJson(buf){
+  const s = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return JSON.parse(await new Response(s).text());
+}
+
+async function login(pw){
+  $("loginBtn").disabled = true; $("loginErr").textContent = "";
+  try {
+    DATA = await gunzipJson(await decrypt("dane.enc", pw));
+    PW = pw; store.set("pw", pw);
+    $("login").classList.add("hidden"); $("app").classList.remove("hidden");
+    init();
+  } catch(e){ $("loginErr").textContent = e.message; }
+  $("loginBtn").disabled = false;
+}
+
+const fmt = (v, d=0) => v==null || v==="" ? "" : (typeof v==="number" ? v.toLocaleString("pl-PL",{maximumFractionDigits:d}) : v);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let PER_PACK = {};
+const num = v => typeof v === "number" ? v : null;
+function m2Of(r){
+  if(num(r.q) === null) return null;
+  if(num(r.qm) !== null) return r.qm;
+  const pk = r.pk || PER_PACK[r.e];
+  return pk ? Math.round(r.q * pk * 100) / 100 : null;
+}
+function level(r, thr){        // "zero" | "low" | "ok" | null
+  if(num(r.q) === null) return null;
+  if(r.q === 0) return "zero";
+  const m = m2Of(r);
+  if(m !== null) return m < thr ? "low" : "ok";
+  return r.q < 5 ? "low" : "ok";
+}
+function init(){
+  $("genInfo").textContent = "Odczyt: " + DATA.generated + " · " + DATA.rows.length.toLocaleString("pl-PL") + " pozycji";
+  DATA.rows.forEach(r => { if(r.pk && !PER_PACK[r.e]) PER_PACK[r.e] = r.pk;
+                           if(!PER_PACK[r.e] && num(r.q) > 0 && num(r.qm) > 0) PER_PACK[r.e] = r.qm / r.q; });
+  const dps = DATA.rows.map(r => r.dp).filter(Boolean);
+  if(dps.length) $("genInfo").textContent += " · stany Paradyża z: " + [...new Set(dps)].sort().join(", ");
+  const regions = [...new Set(DATA.rows.map(r => r.rg))].filter(Boolean).sort((a,b) => (a==="Bez regionu") - (b==="Bez regionu") || a.localeCompare(b));
+  regions.forEach(r => $("fRegion").add(new Option(r, r)));
+  try { const rg = localStorage.getItem("region"); if(rg && regions.includes(rg)) $("fRegion").value = rg; } catch(e){}
+  const markets = [...new Set(DATA.rows.map(r => r.m))].filter(Boolean).sort();
+  markets.forEach(m => $("fMarket").add(new Option(m, m)));
+  try { const t = localStorage.getItem("thr"); if(t) $("fThr").value = t; } catch(e){}
+  fillStores();
+  ["fRegion","fMarket","fStore","fText","fLevel","fThr","fSort","fPar","fParMin","fOnline","fNob"].forEach(id =>
+    $(id).addEventListener("input", () => { if(id==="fMarket" || id==="fRegion") fillStores();
+      if(id==="fRegion") { try{localStorage.setItem("region",$("fRegion").value)}catch(e){} } if(id==="fThr") { try{localStorage.setItem("thr",$("fThr").value)}catch(e){} } apply(); if(SALES) applySales(); }));
+  $("moreBtn").onclick = () => render(false);
+  $("tabStock").onclick = () => setTab(false);
+  $("tabSales").onclick = () => setTab(true);
+  ["fPeriod","fGroup"].forEach(id => $(id).addEventListener("input", applySales));
+  $("xMore").onclick = () => renderSales(false);
+  $("csvBtn").onclick = downloadCsv;
+  $("xlsBtn").onclick = downloadXlsx;
+  $("upBtn").onclick = encryptUpload;
+  apply();
+}
+function fillStores(){
+  const m = $("fMarket").value, rg = $("fRegion").value, sel = $("fStore"), cur = sel.value;
+  const stores = [...new Set(DATA.rows.filter(r => (!m || r.m===m) && (!rg || r.rg===rg) && r.s && r.s!=="Sklep internetowy" && r.s!=="—")
+                    .map(r => (m ? "" : r.m + " · ") + r.s))].sort((a,b)=>a.localeCompare(b,"pl"));
+  sel.length = 1; stores.forEach(s => sel.add(new Option(s, s)));
+  if(stores.includes(cur)) sel.value = cur;
+}
+function apply(){
+  const m = $("fMarket").value, rg = $("fRegion").value, st = $("fStore").value, t = $("fText").value.trim().toLowerCase();
+  const lv = $("fLevel").value, online = $("fOnline").checked, nob = $("fNob").checked;
+  const thr = parseFloat($("fThr").value) || 0, par = $("fPar").checked, parMin = parseFloat($("fParMin").value) || 0;
+  view = DATA.rows.filter(r => {
+    if(m && r.m !== m) return false;
+    if(rg && r.rg !== rg) return false;
+    if(st && (m ? r.s : r.m + " · " + r.s) !== st) return false;
+    if(!online && r.s === "Sklep internetowy") return false;
+    if(!nob && r.nob && !(num(r.q) > 0)) return false;
+    if(par && !(num(r.p) >= parMin)) return false;
+    if(lv){ const L = level(r, thr);
+      if(lv === "lowzero" && L !== "low" && L !== "zero") return false;
+      if(lv !== "lowzero" && L !== lv) return false; }
+    if(t && !((r.n||"")+" "+(r.e||"")+" "+(r.i||"")+" "+(r.s||"")).toLowerCase().includes(t)) return false;
+    return true;
+  });
+  view.forEach(r => { r._L = level(r, thr); r._m2 = m2Of(r); });
+  const pr = {zero:0, low:1, ok:2};
+  const byName = (a,b) => (a.n||"").localeCompare(b.n||"","pl") || (a.s||"").localeCompare(b.s||"","pl");
+  const sorts = {
+    prio: (a,b) => (pr[a._L] ?? 3) - (pr[b._L] ?? 3) || (num(b.p)||0) - (num(a.p)||0) || byName(a,b),
+    m2asc: (a,b) => (a._m2 ?? a.q ?? 1e9) - (b._m2 ?? b.q ?? 1e9) || byName(a,b),
+    parDesc: (a,b) => (num(b.p)||0) - (num(a.p)||0) || byName(a,b),
+    name: byName,
+    store: (a,b) => (a.m+a.s).localeCompare(b.m+b.s,"pl") || byName(a,b),
+  };
+  view.sort(sorts[$("fSort").value]);
+  $("sRows").textContent = view.length.toLocaleString("pl-PL");
+  $("sProd").textContent = new Set(view.map(r=>r.e)).size.toLocaleString("pl-PL");
+  $("sStores").textContent = new Set(view.map(r=>r.m+r.s)).size.toLocaleString("pl-PL");
+  $("sZero").textContent = view.filter(r=>r._L==="zero").length.toLocaleString("pl-PL");
+  $("sLow").textContent = view.filter(r=>r._L==="low").length.toLocaleString("pl-PL");
+  render(true);
+}
+function pill(r){
+  if(r._L === "zero") return `<span class="pill p-red">Brak</span>`;
+  if(r._L === "low") return `<span class="pill p-amb">Niski stan</span>`;
+  if(r._L === "ok") return `<span class="pill p-grn">OK</span>`;
+  if(r.st === "NIE_ZNALEZIONO") return `<span class="pill p-amb">Brak w ofercie online sieci</span>`;
+  if(r.q === "Poza asortymentem") return `<span class="pill">Poza asortymentem</span>`;
+  if(r.q === "Na zamówienie") return `<span class="pill">Tylko na zamówienie</span>`;
+  if(r.q === "Dostępny") return `<span class="pill p-grn">Dostępny online</span>`;
+  if(r.q === "Niedostępny") return `<span class="pill p-red">Niedostępny online</span>`;
+  return "";
+}
+function render(reset){
+  if(reset){ $("rows").innerHTML = ""; shown = 0; }
+  const part = view.slice(shown, shown + PAGE);
+  $("rows").insertAdjacentHTML("beforeend", part.map(r => `<tr>
+    <td>${esc(r.n)}${r.ga ? ` <span class="pill" style="background:var(--bg);border:1px solid var(--line);font-weight:500">${esc(r.ga)}</span>` : ""}<span class="idx">${esc(r.i)} · EAN ${esc(r.e)}</span></td>
+    <td data-l="Sklep">${esc(r.m)}${r.hub ? ` <span class="pill p-grn">HUB</span>` : ""}${r.rg ? ` <span class="pill" style="background:var(--bg);border:1px solid var(--line);font-weight:500">${esc(r.rg)}</span>` : ""}<span class="idx">${esc(r.s)}</span>${r.d && String(r.d).slice(0,10) !== DATA.generated.slice(0,10) ? `<span class="idx" style="color:var(--amber)">stan z ${esc(String(r.d).slice(0,10))}</span>` : ""}</td>
+    <td class="num" data-l="Stan (opak.)">${num(r.q)!==null ? esc(fmt(r.q)) : ""}</td>
+    <td class="num" data-l="Stan m²">${r._m2!=null ? esc(fmt(r._m2,2)) : ""}</td>
+    <td>${pill(r)}</td>
+    <td class="num" data-l="Paradyż">${esc(fmt(r.p))} ${esc(r.j||"")}</td>
+    <td class="num" data-l="Cena/m²">${r.c ? esc(fmt(r.c,2))+" zł" : ""}</td>
+    <td>${r.u ? `<a href="${esc(r.u)}" target="_blank" rel="noopener">oferta</a>` : ""}</td></tr>`).join(""));
+  shown += part.length;
+  $("moreBtn").classList.toggle("hidden", shown >= view.length);
+}
+async function encryptUpload(){
+  const f = $("upFile").files[0], msg = $("upMsg");
+  if(!f){ msg.textContent = "Najpierw wybierz plik .xlsx"; return; }
+  const buf = new Uint8Array(await f.arrayBuffer());
+  if(buf[0] !== 0x50 || buf[1] !== 0x4B){ msg.textContent = "To nie wygląda na plik Excel (.xlsx)."; return; }
+  const ITER = 250000, salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(PW), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:ITER, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, buf));
+  const enc = a => { let s=""; for(let i=0;i<a.length;i+=8192) s += String.fromCharCode.apply(null, a.subarray(i,i+8192)); return btoa(s); };
+  save(new Blob([JSON.stringify({v:1, iter:ITER, salt:enc(salt), iv:enc(iv), ct:enc(ct)})], {type:"application/octet-stream"}), "input.xlsx.enc");
+  msg.textContent = "Gotowe – pobrano input.xlsx.enc. Teraz wgraj go w GitHub (krok 3).";
+}
+function save(blob, name){
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();}, 1000);
+}
+// ---------- Sprzedaż i dostawy (szacunek z różnic stanów między odczytami) ----------
+let SALES = null, sview = [], sshown = 0;
+const MONTHS = ["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"];
+const plDate = d => d ? d.slice(8,10)+"."+d.slice(5,7)+"."+d.slice(0,4) : "";
+async function setTab(sales){
+  document.body.classList.toggle("sales", sales);
+  $("tabSales").classList.toggle("on", sales); $("tabStock").classList.toggle("on", !sales);
+  if(sales && !SALES){
+    $("salesInfo").textContent = "Wczytuję historię…";
+    try { SALES = await gunzipJson(await decrypt("sprzedaz.enc", PW)); }
+    catch(e){ $("salesInfo").textContent = "Historia sprzedaży jeszcze niedostępna – pojawi się po najbliższym odczycie."; return; }
+    const ms = Object.keys(SALES.months).sort().reverse(), sel = $("fPeriod");
+    sel.add(new Option("Ostatnie 7 dni", "d7")); sel.add(new Option("Ostatnie 30 dni", "d30"));
+    ms.forEach(m => sel.add(new Option(MONTHS[+m.slice(5,7)-1] + " " + m.slice(0,4), "m:" + m)));
+    const qs = [...new Set(ms.map(m => m.slice(0,4) + "-" + Math.ceil(+m.slice(5,7)/3)))];
+    qs.forEach(q => sel.add(new Option(["I","II","III","IV"][+q.slice(5)-1] + " kwartał " + q.slice(0,4), "q:" + q)));
+    [...new Set(ms.map(m => m.slice(0,4)))].forEach(y => sel.add(new Option("Rok " + y, "y:" + y)));
+    sel.value = ms.length ? "m:" + ms[0] : "d30";
+  }
+  if(sales && SALES) applySales();
+}
+function periodSums(p){        // -> Map(idx -> [sprzedaż, dostawy]), od, do
+  const add = (acc, rows) => rows.forEach(([i, s, d]) => { const v = acc.get(i) || [0,0]; v[0]+=s; v[1]+=d; acc.set(i, v); });
+  const acc = new Map(); let from, to;
+  if(p[0] === "d"){
+    const n = +p.slice(1), today = new Date(), f = new Date(today - (n-1)*864e5);
+    from = f.toISOString().slice(0,10); to = today.toISOString().slice(0,10);
+    Object.entries(SALES.days).forEach(([d, rows]) => { if(d >= from) add(acc, rows); });
+  } else {
+    const [k, v] = p.split(":");
+    const ok = m => k==="m" ? m===v : k==="y" ? m.startsWith(v) : m.startsWith(v.slice(0,4)) && Math.ceil(+m.slice(5,7)/3) === +v.slice(5);
+    const ms = Object.keys(SALES.months).filter(ok).sort();
+    ms.forEach(m => add(acc, SALES.months[m]));
+    if(k==="m"){ from = v+"-01"; } else if(k==="y"){ from = v+"-01-01"; } else { from = v.slice(0,4)+"-"+String((+v.slice(5)-1)*3+1).padStart(2,"0")+"-01"; }
+  }
+  return {acc, from};
+}
+function applySales(){
+  if(!SALES) return;
+  const m = $("fMarket").value, rg = $("fRegion").value, st = $("fStore").value, t = $("fText").value.trim().toLowerCase();
+  const g = $("fGroup").value, {acc, from} = periodSums($("fPeriod").value);
+  const groups = new Map(); let tot = [0,0,0,0];
+  acc.forEach((v, i) => {
+    const [im, is, ie, iname, irg, ipk] = SALES.items[i];
+    if(m && im !== m) return; if(rg && irg !== rg) return;
+    if(st && (m ? is : im + " · " + is) !== st) return;
+    if(t && !((iname||"")+" "+ie+" "+is).toLowerCase().includes(t)) return;
+    if(!v[0] && !v[1]) return;
+    const pk = ipk || PER_PACK[ie] || null;
+    const key = g==="prod" ? im+"|"+ie : g==="store" ? im+"|"+is : i;
+    let r = groups.get(key);
+    if(!r){ r = {m: im, e: ie, n: iname, s: is, rg: irg, so:0, de:0, som:0, dem:0, noM2:false, cnt:new Set()}; groups.set(key, r); }
+    r.so += v[0]; r.de += v[1];
+    if(pk){ r.som += v[0]*pk; r.dem += v[1]*pk; } else r.noM2 = true;
+    r.cnt.add(g==="store" ? ie : im+is);
+    tot[0]+=v[0]; tot[1]+=v[1]; if(pk){ tot[2]+=v[0]*pk; tot[3]+=v[1]*pk; }
+  });
+  sview = [...groups.values()].sort((a,b) => b.so - a.so || b.de - a.de);
+  $("xSold").textContent = fmt(tot[0]); $("xDel").textContent = fmt(tot[1]);
+  $("xSoldM2").textContent = fmt(tot[2]); $("xDelM2").textContent = fmt(tot[3]);
+  $("xCntHead").textContent = g==="store" ? "Produktów" : g==="prod" ? "Sklepów" : "";
+  const od = Object.values(SALES.od).sort()[0];
+  $("salesInfo").innerHTML = `Szacunek z różnic stanów między odczytami: spadek stanu = sprzedaż, wzrost = dostawa. ` +
+    `Gdy w tym samym czasie była dostawa i sprzedaż, widać tylko różnicę – sprzedaż może być trochę zaniżona. Zwroty i korekty inwentury też się tu liczą.<br>` +
+    `Historia zbierana od <b>${plDate(od)}</b> (${SALES.reads} odczytów)` + (from && from < od ? ` – <b style="color:var(--amber)">wybrany okres jest niepełny</b>, dane dopiero od ${plDate(od)}.` : ".");
+  renderSales(true);
+}
+function renderSales(reset){
+  if(reset){ $("xRows").innerHTML = ""; sshown = 0; }
+  const g = $("fGroup").value, part = sview.slice(sshown, sshown + PAGE);
+  $("xRows").insertAdjacentHTML("beforeend", part.map(r => `<tr>
+    <td>${g==="store" ? `${esc(r.m)}${r.rg ? ` <span class="pill" style="background:var(--bg);border:1px solid var(--line);font-weight:500">${esc(r.rg)}</span>` : ""}<span class="idx">${esc(r.s)}</span>`
+        : `${esc(r.n)}<span class="idx">${esc(r.m)} · EAN ${esc(r.e)}${g==="both" ? " · " + esc(r.s) : ""}</span>`}</td>
+    <td class="num" data-l="Sprzedaż (opak.)"><b>${fmt(r.so)}</b></td>
+    <td class="num" data-l="Sprzedaż m²">${r.som ? fmt(r.som,1) : ""}</td>
+    <td class="num" data-l="Dostawy (opak.)">${fmt(r.de)}</td>
+    <td class="num" data-l="Dostawy m²">${r.dem ? fmt(r.dem,1) : ""}</td>
+    <td class="num" data-l="${g==="store" ? "Produktów" : "Sklepów"}">${g==="both" ? "" : r.cnt.size}</td></tr>`).join(""));
+  sshown += part.length;
+  $("xMore").classList.toggle("hidden", sshown >= sview.length);
+}
+function downloadSalesCsv(){
+  const q = v => { v = v==null ? "" : String(v); return /[;"\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
+  const n = v => v ? String(Math.round(v*100)/100).replace(".",",") : "0";
+  const lines = [["Okres","Region","Sieć","Sklep","EAN","Produkt","Sprzedaż (opak.)","Sprzedaż m2","Dostawy (opak.)","Dostawy m2"].join(";")]
+    .concat(sview.map(r => [$("fPeriod").selectedOptions[0].text, r.rg, r.m, $("fGroup").value==="prod" ? "(suma)" : r.s,
+      $("fGroup").value==="store" ? "(suma)" : r.e, $("fGroup").value==="store" ? "" : r.n, n(r.so), n(r.som), n(r.de), n(r.dem)].map(q).join(";")));
+  save(new Blob(["\ufeff" + lines.join("\n")], {type:"text/csv;charset=utf-8"}), "sprzedaz_" + $("fPeriod").value.replace(":","_") + ".csv");
+}
+function downloadCsv(){
+  if(document.body.classList.contains("sales")) return downloadSalesCsv();
+  const head = ["Region","Sieć","Sklep","EAN","Indeks","Produkt","Gama","Stan (opak.)","Stan m2","Stan","Stan Paradyż","JM","Cena/m2","Link"];
+  const keys = ["rg","m","s","e","i","n","ga","q","_m2","_Lpl","p","j","c","u"];
+  const LPL = {zero:"Brak", low:"Niski", ok:"OK"}; view.forEach(r => r._Lpl = LPL[r._L] || "");
+  const q = v => { v = v==null ? "" : String(v); if(typeof v==="string" && /^\d+\.\d+$/.test(v)) v = v.replace(".",","); return /[;"\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
+  const lines = [head.join(";")].concat(view.map(r => keys.map(k => q(typeof r[k]==="number" ? String(r[k]).replace(".",",") : r[k])).join(";")));
+  save(new Blob(["﻿" + lines.join("\r\n")], {type:"text/csv;charset=utf-8"}), "stany_widok_" + DATA.generated.slice(0,10) + ".csv");
+}
+async function downloadXlsx(){
+  $("xlsBtn").disabled = true;
+  try { const buf = await decrypt("raport.enc", PW);
+        save(new Blob([buf], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}), "stany_magazynowe_" + DATA.generated.slice(0,10) + ".xlsx"); }
+  catch(e){ alert(e.message); }
+  $("xlsBtn").disabled = false;
+}
+
+$("loginForm").addEventListener("submit", e => { e.preventDefault(); login($("pw").value); });
+getData("stan.json").then(r => r.ok ? r.json() : null).then(s => {
+  if(s) $("lastUpdate").textContent = "Ostatni odczyt: " + s.generated + " · Leroy Merlin, Castorama, OBI";
+}).catch(()=>{});
+const saved = store.get("pw"); if(saved) login(saved);
+</script>
+</body>
+</html>

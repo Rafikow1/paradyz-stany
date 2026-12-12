@@ -16,9 +16,10 @@ def load(path: str = "dane/gamy.json.enc") -> dict:
     if _G is None:
         _G = {}
         p = Path(path)
-        if p.exists() and os.environ.get("DATA_PASSWORD"):
+        pw = os.environ.get("MAIN_PASSWORD") or os.environ.get("DATA_PASSWORD")   # MAIN_PASSWORD: odczyt konkurencji ma własne hasło
+        if p.exists() and pw:
             from utils.publish import decrypt_bytes
-            _G = json.loads(decrypt_bytes(p.read_bytes(), os.environ["DATA_PASSWORD"]))
+            _G = json.loads(decrypt_bytes(p.read_bytes(), pw))
     return _G
 
 

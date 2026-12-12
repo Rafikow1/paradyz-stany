@@ -11,9 +11,10 @@ def load(path: str = "dane/regiony.json.enc") -> dict:
     if _MAP is None:
         _MAP = {}
         p = Path(path)
-        if p.exists() and os.environ.get("DATA_PASSWORD"):
+        pw = os.environ.get("MAIN_PASSWORD") or os.environ.get("DATA_PASSWORD")   # MAIN_PASSWORD: odczyt konkurencji ma własne hasło
+        if p.exists() and pw:
             from utils.publish import decrypt_bytes
-            _MAP = json.loads(decrypt_bytes(p.read_bytes(), os.environ["DATA_PASSWORD"]))
+            _MAP = json.loads(decrypt_bytes(p.read_bytes(), pw))
     return _MAP
 
 

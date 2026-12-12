@@ -4,6 +4,7 @@
 W <folder_z_wynikami>/<sieć>/ są: raport *.xlsx i url_map.json z danej sieci.
 """
 import json
+import os
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -106,7 +107,7 @@ def main(src: Path, out: Path):
         raise SystemExit("Żadne zadanie nie zwróciło wyników.")
     write_report(rows, out, date.today())
     Path("data").mkdir(exist_ok=True)
-    old = Path("dane/url_map.json")
+    old = Path(os.environ.get("URL_MAP_FILE", "dane/url_map.json"))   # konkurencja ma własną mapę
     merged = json.loads(old.read_text(encoding="utf-8")) if old.exists() else {}
     for k, v in url_map.items():
         merged.setdefault(k, {}).update(v)
