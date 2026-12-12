@@ -25,7 +25,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 GLITCH_HOURS = 36      # stan spada i wraca DOKŁADNIE do poprzedniej wartości w tym czasie = chwilowy błąd sieci
-DAILY_DAYS = 400       # dzienne sumy trzymamy ok. roku (do filtrów "ostatnie 7/30 dni" i własnych zakresów)
+DAILY_DAYS = 400
+AVG_DAYS = 14          # z ilu dni liczymy typową dzienną sprzedaż (do korekty w dni dostaw)       # dzienne sumy trzymamy ok. roku (do filtrów "ostatnie 7/30 dni" i własnych zakresów)
 SKIP_NOTES = ("poprzedniego odczytu", "0 we wszystkich sklepach")
 
 
@@ -134,27 +135,49 @@ def sales(h: dict) -> dict:
     items, idx = [], {}
     months, days = defaultdict(dict), defaultdict(dict)
     first = {}
+    first_day = {}
+    for k, pts in h["series"].items():
+        if pts:
+            mk = k.split("|", 1)[0]
+            first_day[mk] = min(first_day.get(mk, pts[0][0][:10]), pts[0][0][:10])
     cutoff = (datetime.now() - timedelta(days=DAILY_DAYS)).strftime("%Y-%m-%d")
     for k, pts in h["series"].items():
         m, e, s = k.split("|", 2)
         if pts:
             first[m] = min(first.get(m, pts[0][0]), pts[0][0])
         pts = _clean(pts)
+        sold_hist = []          # (dzień, sprzedaż) z dni BEZ dostawy – do typowej dziennej sprzedaży
         for prev, cur in zip(pts, pts[1:]):
             d = cur[1] - prev[1]
             if not d:
                 continue
+            day = cur[0][:10]
+            est = 0
+            if d < 0:
+                sold_hist.append((day, -d))
+            else:
+                # dzień dostawy: widać tylko saldo; przyjmujemy typową sprzedaż z ostatnich 14 dni bez dostaw
+                start = (datetime.fromisoformat(day) - timedelta(days=AVG_DAYS)).strftime("%Y-%m-%d")
+                obs_from = max(start, first_day.get(m, day))
+                span = (datetime.fromisoformat(day) - datetime.fromisoformat(obs_from)).days
+                if span >= 3:
+                    est = round(sum(q for dd, q in sold_hist if dd >= start) / span)
             if k not in idx:
                 mt = h["meta"].get(k, {})
                 idx[k] = len(items)
                 items.append([m, mt.get("lab", s), e, mt.get("n", ""), region(m, mt.get("lab", s)) or "", mt.get("pk")])
-            i, day = idx[k], cur[0][:10]
+            i = idx[k]
             for bucket, key in ((months, day[:7]), (days, day if day >= cutoff else None)):
                 if key is None:
                     continue
-                v = bucket[key].setdefault(i, [0, 0])
-                v[0 if d < 0 else 1] += abs(d)
-    pack = lambda b: {k: [[i, round(v[0], 2), round(v[1], 2)] for i, v in sorted(rows.items())] for k, rows in sorted(b.items())}
+                v = bucket[key].setdefault(i, [0, 0, 0])
+                if d < 0:
+                    v[0] += -d
+                else:
+                    v[1] += d + est      # dostawa = wzrost stanu + szacowana sprzedaż tego dnia
+                    v[0] += est
+                    v[2] += est          # ile sprzedaży jest szacowane
+    pack = lambda b: {k: [[i, round(v[0], 2), round(v[1], 2), round(v[2], 2)] for i, v in sorted(rows.items())] for k, rows in sorted(b.items())}
     reads = h.get("reads", [])
     return {"generated": datetime.now().strftime("%Y-%m-%d %H:%M"), "od": {m: t[:10] for m, t in first.items()},
             "reads": len(reads), "items": items, "months": pack(months), "days": pack(days)}

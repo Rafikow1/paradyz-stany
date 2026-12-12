@@ -420,7 +420,7 @@ function applySales(){
   $("xCntHead").textContent = g==="store" ? "Produktów" : g==="prod" ? "Sklepów" : "";
   const od = Object.values(SALES.od).sort()[0];
   $("salesInfo").innerHTML = `Szacunek z różnic stanów między odczytami: spadek stanu = sprzedaż, wzrost = dostawa. ` +
-    `Gdy w tym samym czasie była dostawa i sprzedaż, widać tylko różnicę – sprzedaż może być trochę zaniżona. Zwroty i korekty inwentury też się tu liczą.<br>` +
+    `W dniu dostawy widać tylko saldo, więc sprzedaż z tego dnia jest szacowana jako typowa dzienna sprzedaż sklepu z ostatnich 14 dni (o tyle też zwiększona jest dostawa). Zwroty i korekty inwentury też się tu liczą.<br>` +
     `Historia zbierana od <b>${plDate(od)}</b> (${SALES.reads} odczytów)` + (from && from < od ? ` – <b style="color:var(--amber)">wybrany okres jest niepełny</b>, dane dopiero od ${plDate(od)}.` : ".");
   renderSales(true);
 }
