@@ -31,14 +31,16 @@
    "updated_at": "2026-11-02T02:30:33"
   },
   "5902610538803": {
-   "status": "NOT_FOUND",
-   "url": "",
-   "updated_at": "2026-12-28T20:08:06"
+   "status": "FOUND",
+   "url": "https://www.obi.pl/p/7750185/gres-szkliwiony-atika-white-1-43m2-krt-59-8x59-8",
+   "updated_at": "2026-12-29T20:10:51",
+   "name": "ATIKA WHITE GRES SZKL. REKT. MAT 59,8X59,8 G1"
   },
   "5902610538827": {
-   "status": "NOT_FOUND",
-   "url": "",
-   "updated_at": "2026-12-28T20:08:41"
+   "status": "FOUND",
+   "url": "https://www.obi.pl/p/7750177/gres-szkliwiony-atika-white-120-1-43m2-krt-59-8x119-8",
+   "updated_at": "2026-12-29T20:11:30",
+   "name": "ATIKA WHITE GRES SZKL. REKT. MAT 59,8X119,8 G1"
   },
   "5902610587665": {
    "status": "FOUND",
@@ -49,7 +51,7 @@
   "5902610513107": {
    "status": "NOT_FOUND",
    "url": "",
-   "updated_at": "2026-12-28T20:09:19"
+   "updated_at": "2026-12-29T20:12:39"
   },
   "5900144093447": {
    "status": "FOUND",
@@ -78,17 +80,17 @@
   "5904584161391": {
    "status": "NOT_FOUND",
    "url": "",
-   "updated_at": "2026-12-28T20:10:06"
+   "updated_at": "2026-12-29T20:14:44"
   },
   "5902610529245": {
    "status": "NOT_FOUND",
    "url": "",
-   "updated_at": "2026-12-28T20:10:39"
+   "updated_at": "2026-12-29T20:15:55"
   },
   "5902610529221": {
    "status": "NOT_FOUND",
    "url": "",
-   "updated_at": "2026-12-28T20:11:13"
+   "updated_at": "2026-12-29T20:17:02"
   },
   "5902610529269": {
    "status": "NOT_FOUND",
@@ -575,7 +577,7 @@
   "5063022656155": {
    "status": "NOT_FOUND",
    "url": "",
-   "updated_at": "2026-12-28T07:13:50"
+   "updated_at": "2026-12-29T20:12:46"
   },
   "5063022581655": {
    "status": "FOUND",
@@ -586,7 +588,7 @@
   "5063022581228": {
    "status": "NOT_FOUND",
    "url": "",
-   "updated_at": "2026-12-28T07:14:41"
+   "updated_at": "2026-12-29T20:12:37"
   },
   "5063022581426": {
    "status": "FOUND",
